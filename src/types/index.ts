@@ -10,6 +10,7 @@ export type PlatformId =
   | 'ebay'
   | 'bol'
   | 'otto'
+  | 'zalando'
 
 export type GenerationType = 'label' | 'batch'
 
@@ -56,8 +57,12 @@ export interface ProductForm {
   ean?: string
   brand?: string
   categoryId: string
+  /** 子类 ID，至少 1 个、最多 3 个 */
+  subcategoryIds?: string[]
   materials: string
   usage: string
+  /** 警示/注意事项 */
+  warningsNote?: string
   targetAudience?: string
   isElectrical: boolean
   hasBattery: boolean

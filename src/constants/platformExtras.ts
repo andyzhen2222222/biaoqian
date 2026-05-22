@@ -29,16 +29,41 @@ export const PLATFORM_EXTRA_FIELDS: Partial<Record<PlatformId, PlatformExtraFiel
   ],
   emag: [
     {
+      key: 'nameRo',
+      label: '产品名称（罗马尼亚语）',
+      type: 'text',
+      required: true,
+    },
+    {
+      key: 'nameHu',
+      label: '产品名称（匈牙利语）',
+      type: 'text',
+      required: true,
+    },
+    {
+      key: 'nameBg',
+      label: '产品名称（保加利亚语）',
+      type: 'text',
+      required: true,
+    },
+    {
       key: 'emagCategory',
       label: 'eMAG 类目代码',
       type: 'text',
-      required: true,
       placeholder: '如：Electronics > Audio',
     },
     {
       key: 'pnk',
       label: 'PNK 编号',
       type: 'text',
+    },
+    {
+      key: 'productPhoto',
+      label: '产品照片',
+      type: 'text',
+      required: true,
+      hint: '请在下方产品信息区上传；此处标记为已准备',
+      placeholder: '已上传 / 文件名',
     },
   ],
   allegro: [

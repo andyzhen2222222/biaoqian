@@ -12,6 +12,7 @@ export const PLATFORMS: Platform[] = [
   { id: 'ebay', name: 'eBay', nameEn: 'eBay', mvp: true, priority: 'medium' },
   { id: 'bol', name: 'Bol', nameEn: 'Bol', mvp: true, priority: 'medium' },
   { id: 'otto', name: 'Otto', nameEn: 'Otto', mvp: true, priority: 'medium' },
+  { id: 'zalando', name: 'Zalando', nameEn: 'Zalando', mvp: true, priority: 'medium' },
 ]
 
 export const PLATFORM_MAP = Object.fromEntries(

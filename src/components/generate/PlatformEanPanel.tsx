@@ -4,6 +4,7 @@ import { InboxOutlined } from '@ant-design/icons'
 import { useGenerateStore } from '../../store/generateStore'
 import { PLATFORM_MAP } from '../../constants/platforms'
 import { EAN_UPLOAD_HINT } from '../../constants/platformExtras'
+import { getPlatformRule } from '../../constants/platformRules'
 import type { PlatformId } from '../../types'
 
 const { Dragger } = Upload
@@ -31,8 +32,8 @@ export function PlatformEanPanel() {
   return (
     <div className="shortcut-panel ean-panel">
       <div className="shortcut-panel__head">
-        <h3>EAN 文件上传</h3>
-        <p className="hint">每个平台可单独上传 EAN 条形码 PDF 或手动填写</p>
+        <h3>EAN 文件上传 <span className="required-badge">必填</span></h3>
+        <p className="hint">每个平台须上传 EAN 条形码 PDF 或手动填写（Shein 等平台仅允许 1 个）</p>
       </div>
 
       <Tabs
@@ -42,7 +43,7 @@ export function PlatformEanPanel() {
         className="platform-tabs"
       />
 
-      {active && (
+      {active && getPlatformRule(active).eanRequired && (
         <div className="ean-panel__grid">
           <div className="ean-panel__upload">
             <div className="ean-panel__method-title">方式一：文件上传 EAN</div>

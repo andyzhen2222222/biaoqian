@@ -5,6 +5,7 @@ import { useGenerateStore } from '../../store/generateStore'
 import { PLATFORM_MAP } from '../../constants/platforms'
 import { COUNTRIES } from '../../constants/countries'
 import { getPackagingOptions, slotKey } from '../../constants/packaging'
+import { filterPackagingPlatforms } from '../../constants/platformRules'
 import { listPlatformSlots } from '../../utils/platformSlots'
 
 /** 产品包装材料：快捷栏 + 平台×国家卡片 */
@@ -18,7 +19,9 @@ export function PackagingMaterialPanel() {
   } = useGenerateStore()
   const [activeShortcut, setActiveShortcut] = useState<string>()
 
-  const slots = listPlatformSlots(platforms, countries, platformSlots)
+  const packagingPlatforms = filterPackagingPlatforms(platforms)
+  const slots = listPlatformSlots(packagingPlatforms, countries, platformSlots)
+  const skipPlatforms = platforms.filter((p) => !packagingPlatforms.includes(p))
 
   if (platforms.length === 0 || countries.length === 0) {
     return (
@@ -33,11 +36,23 @@ export function PackagingMaterialPanel() {
     applyPackagingShortcut(id)
   }
 
+  if (packagingPlatforms.length === 0) {
+    return (
+      <div className="shortcut-panel empty-hint">
+        当前所选平台（{skipPlatforms.map((p) => PLATFORM_MAP[p]?.name).join('、')}）无需配置包装材料
+      </div>
+    )
+  }
+
   return (
     <div className="shortcut-panel">
       <div className="shortcut-panel__head">
         <h3>产品包装材料</h3>
-        <p className="hint">为产品选择外包装的材料，最多可选择 2 种（按平台×国家分别配置）</p>
+        <p className="hint">
+          Temu、AliExpress 等平台需为每个国家选择包装（纸质/塑料/泡沫/复合等）
+          {skipPlatforms.length > 0 &&
+            `；${skipPlatforms.map((p) => PLATFORM_MAP[p]?.name).join('、')} 无需此项`}
+        </p>
       </div>
       <div className="shortcut-panel__body">
         <ShortcutButtonBar activeId={activeShortcut} onSelect={handleShortcut} />

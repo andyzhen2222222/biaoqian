@@ -1,4 +1,5 @@
 import type { ProductForm, RegulationRecommendation, GenerationTask } from '../types'
+import { isHighRiskCategory } from '../constants/categories'
 import {
   recommendRegulationsApi,
   generateSingleApi,
@@ -104,7 +105,7 @@ function recommendRegulationsLocal(product: ProductForm): RegulationRecommendati
   }
 
   return {
-    riskLevel: product.categoryId === 'toy' ? 'high' : 'medium',
+    riskLevel: isHighRiskCategory(product.categoryId) ? 'high' : 'medium',
     regulations: regs,
     standards,
     icons,
@@ -113,7 +114,7 @@ function recommendRegulationsLocal(product: ProductForm): RegulationRecommendati
       'Do not expose the product to fire or high temperature.',
     ],
     missingFields: [],
-    needHumanReview: product.categoryId === 'toy',
+    needHumanReview: isHighRiskCategory(product.categoryId),
     declarationText: [
       '01 EAN:',
       '',

@@ -16,6 +16,7 @@ export const PLATFORM_RECOMMENDED_COUNTRIES: Record<PlatformId, CountryCode[]> =
   ebay: ['GB', 'FR', 'DE', 'IT', 'ES', 'PL', 'NL', 'IE', 'PT'],
   bol: ['NL'],
   otto: ['DE'],
+  zalando: ['DE', 'FR', 'IT', 'ES', 'NL', 'PL', 'SE'],
 }
 
 export function getPlatformRecommendedCountries(platformId: PlatformId): CountryCode[] {

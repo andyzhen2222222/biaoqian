@@ -14,12 +14,20 @@ import {
 } from 'antd'
 import { InboxOutlined, WarningOutlined } from '@ant-design/icons'
 import { useGenerateStore } from '../../store/generateStore'
-import { PRODUCT_CATEGORIES } from '../../constants/categories'
+import {
+  PRODUCT_CATEGORIES,
+  PRODUCT_CATEGORY_MAP,
+  MIN_SUBCATEGORIES,
+  MAX_SUBCATEGORIES,
+  isHighRiskCategory,
+} from '../../constants/categories'
 import { PLATFORM_MAP } from '../../constants/platforms'
 import { DisclaimerModal } from '../../components/common/DisclaimerModal'
 import { PackagingMaterialPanel } from '../../components/generate/PackagingMaterialPanel'
 import { PlatformEanPanel } from '../../components/generate/PlatformEanPanel'
 import { PlatformExtraFieldsPanel } from '../../components/generate/PlatformExtraFieldsPanel'
+import { RepresentativeRequirementsPanel } from '../../components/generate/RepresentativeRequirementsPanel'
+import { PlatformRequirementsSummary } from '../../components/generate/PlatformRequirementsSummary'
 import { useState } from 'react'
 
 const { TextArea } = Input
@@ -36,7 +44,8 @@ export function ProductFormPage() {
     sku: 'RR202605-01',
     nameCn: '无线蓝牙耳机',
     nameEn: 'Wireless Radio',
-    categoryId: 'electronics',
+    categoryId: 'electronics_battery',
+    subcategoryIds: ['wireless_comm'],
     materials: 'ABS塑料, 锂电池',
     usage: '日常聆听音乐及通话',
     isElectrical: true,
@@ -132,12 +141,59 @@ export function ProductFormPage() {
           />
         </Form.Item>
 
-        <Alert
-          type="warning"
-          showIcon
-          message="产品类别将影响系统推荐的合规项与警示语，请准确选择。"
-          style={{ marginBottom: 16 }}
-        />
+        <Form.Item noStyle shouldUpdate={(prev, cur) => prev.categoryId !== cur.categoryId}>
+          {({ getFieldValue }) => {
+            const catId = getFieldValue('categoryId') as string
+            const cat = PRODUCT_CATEGORY_MAP[catId]
+            if (!cat) return null
+            return (
+              <Form.Item
+                label={`子类（${MIN_SUBCATEGORIES}～${MAX_SUBCATEGORIES} 项）`}
+                name="subcategoryIds"
+                rules={[
+                  { required: true, message: '请至少选择 1 个子类' },
+                  {
+                    validator: (_, val: string[]) => {
+                      if (!val?.length) return Promise.reject(new Error('请至少选择 1 个子类'))
+                      if (val.length > MAX_SUBCATEGORIES) {
+                        return Promise.reject(
+                          new Error(`最多选择 ${MAX_SUBCATEGORIES} 个子类`),
+                        )
+                      }
+                      return Promise.resolve()
+                    },
+                  },
+                ]}
+              >
+                <Select
+                  mode="multiple"
+                  maxCount={MAX_SUBCATEGORIES}
+                  placeholder={`请选择 ${MIN_SUBCATEGORIES}～${MAX_SUBCATEGORIES} 个子类`}
+                  options={cat.subcategories.map((s) => ({
+                    value: s.id,
+                    label: s.label,
+                  }))}
+                />
+              </Form.Item>
+            )
+          }}
+        </Form.Item>
+
+        <Form.Item noStyle shouldUpdate>
+          {({ getFieldValue }) => {
+            const catId = getFieldValue('categoryId') as string
+            const cat = PRODUCT_CATEGORY_MAP[catId]
+            if (!cat?.hint) return null
+            return (
+              <Alert
+                type={isHighRiskCategory(catId) ? 'error' : 'warning'}
+                showIcon
+                message={cat.hint}
+                style={{ marginBottom: 16 }}
+              />
+            )
+          }}
+        </Form.Item>
 
         <Form.Item label="产品属性">
           <Form.Item name="isElectrical" noStyle valuePropName="checked">
@@ -200,6 +256,10 @@ export function ProductFormPage() {
           <TextArea rows={2} />
         </Form.Item>
 
+        <Form.Item label="警示/注意事项" name="warningsNote">
+          <TextArea rows={2} placeholder="如：远离火源、勿让儿童单独使用等" />
+        </Form.Item>
+
         <Form.Item label="生产批次" name="batchNo" rules={[{ required: true }]}>
           <Input />
         </Form.Item>
@@ -223,6 +283,8 @@ export function ProductFormPage() {
         </Form.Item>
       </Form>
 
+      {platforms.length > 0 && <PlatformRequirementsSummary />}
+      <RepresentativeRequirementsPanel />
       <PackagingMaterialPanel />
       <PlatformEanPanel />
       <PlatformExtraFieldsPanel />

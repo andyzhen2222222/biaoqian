@@ -1,4 +1,8 @@
 import type { CountryCode, PlatformId } from '../types'
+import {
+  getPlatformPackagingOptionLabels,
+  platformRequiresPackaging,
+} from './platformRules'
 
 export interface PackagingShortcut {
   id: string
@@ -42,14 +46,24 @@ export const PACKAGING_SHORTCUTS: PackagingShortcut[] = [
     label: '一键复合包装',
     material: '复合材质',
   },
+  {
+    id: 'foam',
+    label: '一键泡沫包装',
+    material: '泡沫包装',
+  },
 ]
 
 /** 各平台×国家可选包装材质 */
 export function getPackagingOptions(
-  _platformId: PlatformId,
+  platformId: PlatformId,
   countryCode: CountryCode,
 ): { value: string; label: string }[] {
-  const base = [
+  const platformLabels = getPlatformPackagingOptionLabels(platformId)
+  const base = platformLabels.map((label) => ({ value: label, label }))
+  if (!platformRequiresPackaging(platformId)) {
+    return base
+  }
+  const legacy = [
     { value: '纸质', label: '纸质' },
     { value: '塑料', label: '塑料' },
     { value: '纸塑复合', label: '纸塑复合' },
@@ -57,9 +71,13 @@ export function getPackagingOptions(
     { value: '玻璃', label: '玻璃' },
     { value: '金属', label: '金属' },
   ]
+  const merged = [...base]
+  for (const item of legacy) {
+    if (!merged.some((m) => m.value === item.value)) merged.push(item)
+  }
   if (countryCode === 'ES') {
     return [
-      ...base,
+      ...merged,
       {
         value: '塑料容器/开关 Recicla/Amarillo-Plastico',
         label: '塑料容器/开关 Recicla/Amarillo-Plastico',
@@ -67,9 +85,9 @@ export function getPackagingOptions(
     ]
   }
   if (countryCode === 'IT') {
-    return [...base, { value: '塑料袋 PE7', label: '塑料袋 PE7' }]
+    return [...merged, { value: '塑料袋 PE7', label: '塑料袋 PE7' }]
   }
-  return base
+  return merged
 }
 
 export function slotKey(platformId: PlatformId, countryCode: CountryCode) {
